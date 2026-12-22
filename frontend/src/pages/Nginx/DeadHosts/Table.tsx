@@ -1,4 +1,4 @@
-import { IconDotsVertical, IconEdit, IconPower, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconEdit, IconFileCode, IconPower, IconTrash } from "@tabler/icons-react";
 import { createColumnHelper, type SortingState, useTable } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import type { DeadHost } from "src/api/backend";
@@ -13,7 +13,7 @@ import {
 import { type Features, features } from "src/components/Table/features";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
-import { DEAD_HOSTS, MANAGE } from "src/modules/Permissions";
+import { ADMIN, DEAD_HOSTS, MANAGE, VIEW } from "src/modules/Permissions";
 
 interface Props {
 	data: DeadHost[];
@@ -22,9 +22,19 @@ interface Props {
 	onEdit?: (id: number) => void;
 	onDelete?: (id: number) => void;
 	onDisableToggle?: (id: number, enabled: boolean) => void;
+	onNginxConfig?: (id: number) => void;
 	onNew?: () => void;
 }
-export default function Table({ data, isFetching, onEdit, onDelete, onDisableToggle, onNew, isFiltered }: Props) {
+export default function Table({
+	data,
+	isFetching,
+	onEdit,
+	onDelete,
+	onDisableToggle,
+	onNginxConfig,
+	onNew,
+	isFiltered,
+}: Props) {
 	const columnHelper = createColumnHelper<Features, DeadHost>();
 	const columns = useMemo(
 		() => [
@@ -99,6 +109,19 @@ export default function Table({ data, isFetching, onEdit, onDelete, onDisableTog
 									<IconEdit size={16} />
 									<T id="action.edit" />
 								</a>
+								<HasPermission section={ADMIN} permission={VIEW} hideError>
+									<a
+										className="dropdown-item"
+										href="#"
+										onClick={(e) => {
+											e.preventDefault();
+											onNginxConfig?.(info.row.original.id);
+										}}
+									>
+										<IconFileCode size={16} />
+										<T id="action.view-nginx-config" />
+									</a>
+								</HasPermission>
 								<HasPermission section={DEAD_HOSTS} permission={MANAGE} hideError>
 									<a
 										className="dropdown-item"
@@ -133,7 +156,7 @@ export default function Table({ data, isFetching, onEdit, onDelete, onDisableTog
 				},
 			}),
 		],
-		[columnHelper, onDelete, onEdit, onDisableToggle],
+		[columnHelper, onDelete, onEdit, onDisableToggle, onNginxConfig],
 	);
 
 	const [sorting, setSorting] = useState<SortingState>([]);

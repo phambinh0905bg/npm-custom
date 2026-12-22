@@ -6,7 +6,12 @@ import { deleteRedirectionHost, toggleRedirectionHost } from "src/api/backend";
 import { Button, HasPermission, LoadingPage } from "src/components";
 import { useRedirectionHosts } from "src/hooks";
 import { T } from "src/locale";
-import { showDeleteConfirmModal, showHelpModal, showRedirectionHostModal } from "src/modals";
+import {
+	showDeleteConfirmModal,
+	showHelpModal,
+	showHostNginxConfigModal,
+	showRedirectionHostModal,
+} from "src/modals";
 import { MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
 import { showObjectSuccess } from "src/notifications";
 import Table from "./Table";
@@ -99,6 +104,7 @@ export default function TableWrapper() {
 					isFiltered={!!search}
 					isFetching={isFetching}
 					onEdit={(id: number) => showRedirectionHostModal(id)}
+					onNginxConfig={(id: number) => showHostNginxConfigModal("redirection", id)}
 					onDelete={(id: number) =>
 						showDeleteConfirmModal({
 							title: <T id="object.delete" tData={{ object: "redirection-host" }} />,

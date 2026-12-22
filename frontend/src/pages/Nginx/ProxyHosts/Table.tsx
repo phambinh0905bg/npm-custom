@@ -1,4 +1,4 @@
-import { IconDotsVertical, IconEdit, IconFileText, IconPower, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconEdit, IconFileCode, IconFileText, IconPower, IconTrash } from "@tabler/icons-react";
 import {
 	createColumnHelper,
 	type RowSelectionState,
@@ -19,7 +19,7 @@ import {
 import { type Features, features } from "src/components/Table/features";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
+import { ADMIN, MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 
 interface Props {
 	data: ProxyHost[];
@@ -29,6 +29,7 @@ interface Props {
 	onDelete?: (id: number) => void;
 	onDisableToggle?: (id: number, enabled: boolean) => void;
 	onLogs?: (id: number) => void;
+	onNginxConfig?: (id: number) => void;
 	onNew?: () => void;
 	// Bulk SSL: when onSelectionChange is given, every row gets a checkbox. The
 	// host type travels with the id - a proxy host #1 and a 404 host #1 are
@@ -42,6 +43,7 @@ export default function Table({
 	onDelete,
 	onDisableToggle,
 	onLogs,
+	onNginxConfig,
 	onNew,
 	isFiltered,
 	onSelectionChange,
@@ -184,6 +186,19 @@ export default function Table({
 									<IconEdit size={16} />
 									<T id="action.edit" />
 								</a>
+								<HasPermission section={ADMIN} permission={VIEW} hideError>
+									<a
+										className="dropdown-item"
+										href="#"
+										onClick={(e) => {
+											e.preventDefault();
+											onNginxConfig?.(info.row.original.id);
+										}}
+									>
+										<IconFileCode size={16} />
+										<T id="action.view-nginx-config" />
+									</a>
+								</HasPermission>
 								<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
 									<a
 										className="dropdown-item"
@@ -229,7 +244,7 @@ export default function Table({
 				},
 			}),
 		],
-		[columnHelper, onEdit, onDisableToggle, onDelete, onLogs, selectable],
+		[columnHelper, onEdit, onDisableToggle, onDelete, onLogs, onNginxConfig, selectable],
 	);
 
 	const [sorting, setSorting] = useState<SortingState>([]);

@@ -86,6 +86,62 @@ POST /api/nginx/certificates/{id}/bulk-apply
 - Re-render qua đúng `internalNginx.configure()` như sửa tay; audit log từng host.
 - Lỗi một host không rollback các host khác; response báo `applied`/`failed` + lý do.
 
+## 3. Xem toàn bộ cấu hình Nginx theo từng domain
+
+Hai lối vào (chỉ dành cho admin):
+- **Trang riêng** (`/nginx/configs`, mục *Cấu hình Nginx* trên thanh menu): tìm/chọn bất kỳ
+  domain nào thuộc Proxy / Redirection / 404 Host.
+- **Menu `⋯` trên các bảng Host** → *Xem cấu hình Nginx*: mở modal xem nhanh kèm nút mở
+  sang trang đầy đủ.
+
+Hiển thị đầy đủ mọi phần cấu hình chi phối domain đó:
+- **Toàn bộ cấu hình** (gộp `rate_limit/http.conf` + domain log map + `server` block)
+- Các tab riêng: **Server Block**, **Map Log Domain**, **Rate Limit Host**, **Rate Limit (http)**, **nginx.conf**
+- Bật **Bung các file include** để chèn trực tiếp nội dung các file `include` (vd. `proxy.conf`,
+  `ssl-ciphers.conf`, `block-exploits.conf`, `host_*.conf`, `custom/server_*.conf`), kèm nút
+  Copy / Download / Refresh.
+- Nếu host đang tắt (chưa có file `.conf` trên đĩa), backend tự render bản xem trước trong bộ nhớ
+  (không ghi đĩa); nếu host bị lỗi config, tự đọc file `.conf.err` và hiển thị thông báo `nginx_err`.
+
+**An toàn**: chỉ cho phép đọc file sau khi chuẩn hoá `realpath` nằm chặt trong `/etc/nginx` hoặc
+`/data/nginx` (chặn path traversal, symlink thoát thư mục, không bao giờ đọc private key SSL hay
+file `htpasswd` trong `/data/access`).
+
+**Endpoint**:
+```
+GET /api/nginx/configs/domains
+GET /api/nginx/configs/domain?domain=<domain>&expand_includes=true|false
+GET /api/nginx/configs/host/{proxy|redirection|dead}/{id}?expand_includes=true|false
+```
+
+## 4. Quản lý Rate Limit (toàn server và theo từng domain)
+
+Hai vị trí cấu hình:
+- **Toàn server (Global)**: *Settings → Rate Limit* (`PUT /api/settings/rate-limit`).
+- **Theo từng domain**: tab *Rate Limit* ngay trong modal sửa **Proxy Host / Redirection Host / 404 Host**.
+
+**Quy tắc kết hợp**: mỗi domain (kể cả khi nhiều domain nằm chung một Host) có 3 chế độ độc lập:
+- **Kế thừa toàn server** (`inherit`, mặc định)
+- **Tuỳ chỉnh riêng** (`custom`, ghi đè Global)
+- **Miễn trừ / Tắt** (`off`, bỏ qua Global)
+
+**Thông số hỗ trợ**: tốc độ request (`rate` theo `r/s` hoặc `r/m`), `burst`, chế độ xử lý burst
+(`nodelay` / `delay=<n>` / xếp hàng nghiêm ngặt), giới hạn kết nối đồng thời/IP (`limit_conn`),
+mã HTTP trả về (`429` / `503` / `403` / `444`), `log_level`, dung lượng shared memory zone (`zone_size_mb`),
+và danh sách IP/CIDR miễn trừ (whitelist toàn server + whitelist bổ sung theo domain).
+
+**Cơ chế Nginx**:
+- Sinh `/data/nginx/rate_limit/http.conf` (include trong `http {}` trước các host) chứa `geo` whitelist,
+  `map $host` (có `hostnames;` hỗ trợ wildcard), `limit_req_zone` / `limit_conn_zone` và rule Global.
+- Sinh `/data/nginx/rate_limit/host_<type>_<id>.conf` (include trong `server {}` của từng host có rule
+  tuỳ chỉnh), tự động giữ lại `limit_req` Global cho các domain anh em ở chế độ `inherit` trên cùng host
+  và đặt `""` (empty key) cho các domain `custom`/`off` để tránh đếm trùng.
+- Mọi giá trị IP/CIDR đều validate bằng `net.isIP` + prefix trước khi ghi file; nếu `nginx -t` thất bại,
+  hệ thống tự rollback toàn bộ snapshot file rate limit và khôi phục bản ghi DB.
+- Khối server của giao diện quản trị NPM (`$server_name` = `nginxproxymanager` / `nginxproxymanager-dev`)
+  luôn được loại trừ tự động qua `map $server_name $npm_rl_is_admin`, đảm bảo Global Rate Limit không bao
+  giờ tự khoá trang quản trị.
+
 ## Build & deploy
 
 ```bash

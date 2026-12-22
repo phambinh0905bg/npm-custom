@@ -6,5 +6,6 @@ export * from "./DomainNamesField";
 export * from "./FormModal";
 export * from "./LocationsFields";
 export * from "./NginxConfigField";
+export * from "./RateLimitFields";
 export * from "./SSLCertificateField";
 export * from "./SSLOptionsFields";

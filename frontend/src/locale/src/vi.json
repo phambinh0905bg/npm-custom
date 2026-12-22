@@ -113,6 +113,12 @@
 	"action.close": {
 		"defaultMessage": "Đóng"
 	},
+	"action.copied": {
+		"defaultMessage": "Đã sao chép"
+	},
+	"action.copy": {
+		"defaultMessage": "Sao chép"
+	},
 	"action.delete": {
 		"defaultMessage": "Xóa"
 	},
@@ -137,11 +143,17 @@
 	"action.permissions": {
 		"defaultMessage": "Quyền"
 	},
+	"action.refresh": {
+		"defaultMessage": "Làm mới"
+	},
 	"action.renew": {
 		"defaultMessage": "Gia hạn"
 	},
 	"action.view-details": {
 		"defaultMessage": "Xem chi tiết"
+	},
+	"action.view-nginx-config": {
+		"defaultMessage": "Xem cấu hình Nginx"
 	},
 	"auditlogs": {
 		"defaultMessage": "Nhật ký hoạt động"
@@ -632,11 +644,68 @@
 	"logs.truncated-warning": {
 		"defaultMessage": "Chỉ hiển thị phần mới nhất của tệp này."
 	},
+	"nginx-config.empty-section": {
+		"defaultMessage": "File cấu hình này chưa tồn tại hoặc hiện đang trống."
+	},
+	"nginx-config.expand-includes": {
+		"defaultMessage": "Bung các file include"
+	},
+	"nginx-config.expand-includes-hint": {
+		"defaultMessage": "Chèn trực tiếp nội dung các file include trong /etc/nginx và /data/nginx"
+	},
 	"nginx-config.label": {
 		"defaultMessage": "Cấu hình Nginx tùy chỉnh"
 	},
+	"nginx-config.no-domains": {
+		"defaultMessage": "Chưa có domain nào được cấu hình."
+	},
+	"nginx-config.open-full-page": {
+		"defaultMessage": "Mở trong trang Cấu hình Nginx"
+	},
 	"nginx-config.placeholder": {
 		"defaultMessage": "# Nhập cấu hình Nginx tùy chỉnh tại đây, bạn tự chịu rủi ro!"
+	},
+	"nginx-config.select-domain": {
+		"defaultMessage": "Chọn domain..."
+	},
+	"nginx-config.shared-domains": {
+		"defaultMessage": "Các domain cùng server block:"
+	},
+	"nginx-config.source.active": {
+		"defaultMessage": "Đang chạy trên đĩa"
+	},
+	"nginx-config.source.error": {
+		"defaultMessage": "Cấu hình lỗi (.err)"
+	},
+	"nginx-config.source.missing": {
+		"defaultMessage": "Chưa có file cấu hình"
+	},
+	"nginx-config.source.preview": {
+		"defaultMessage": "Host đang tắt (xem trước)"
+	},
+	"nginx-config.tab.combined": {
+		"defaultMessage": "Toàn bộ cấu hình"
+	},
+	"nginx-config.tab.domain_log_map": {
+		"defaultMessage": "Map Log Domain"
+	},
+	"nginx-config.tab.nginx_main": {
+		"defaultMessage": "Tệp nginx.conf"
+	},
+	"nginx-config.tab.rate_limit_host": {
+		"defaultMessage": "Rate Limit Host"
+	},
+	"nginx-config.tab.rate_limit_http": {
+		"defaultMessage": "Giới hạn truy cập (http)"
+	},
+	"nginx-config.tab.server": {
+		"defaultMessage": "Khối Server"
+	},
+	"nginx-config.title": {
+		"defaultMessage": "Cấu hình Nginx"
+	},
+	"nginx-configs": {
+		"defaultMessage": "Cấu hình Nginx"
 	},
 	"no-permission-error": {
 		"defaultMessage": "Bạn không có quyền xem nội dung này."
@@ -773,6 +842,102 @@
 	"public": {
 		"defaultMessage": "Công khai"
 	},
+	"rate-limit.burst": {
+		"defaultMessage": "Burst (vượt đỉnh)"
+	},
+	"rate-limit.burst-hint": {
+		"defaultMessage": "Số request tối đa được phép dồn vượt mức rate trung bình."
+	},
+	"rate-limit.copy-to-all": {
+		"defaultMessage": "Áp dụng cho mọi domain"
+	},
+	"rate-limit.delay": {
+		"defaultMessage": "Ngưỡng delay"
+	},
+	"rate-limit.delay-hint": {
+		"defaultMessage": "Số request trong burst phục vụ ngay trước khi bắt đầu trì hoãn (từ 1 đến burst - 1)."
+	},
+	"rate-limit.delay-mode": {
+		"defaultMessage": "Xử lý burst"
+	},
+	"rate-limit.delay-mode.delay": {
+		"defaultMessage": "Trì hoãn sau ngưỡng (delay)"
+	},
+	"rate-limit.delay-mode.nodelay": {
+		"defaultMessage": "Xử lý ngay (nodelay)"
+	},
+	"rate-limit.delay-mode.strict": {
+		"defaultMessage": "Xếp hàng nghiêm ngặt"
+	},
+	"rate-limit.domain-whitelist-hint": {
+		"defaultMessage": "IP/CIDR miễn trừ bổ sung cho riêng domain này (gộp với danh sách miễn trừ toàn server)."
+	},
+	"rate-limit.host-description": {
+		"defaultMessage": "Mỗi domain có thể kế thừa cấu hình toàn server, đặt giới hạn riêng hoặc miễn trừ hoàn toàn."
+	},
+	"rate-limit.limit-conn": {
+		"defaultMessage": "Kết nối đồng thời tối đa / IP"
+	},
+	"rate-limit.limit-conn-hint": {
+		"defaultMessage": "Đặt 0 để tắt giới hạn số kết nối đồng thời (limit_conn)."
+	},
+	"rate-limit.log-level": {
+		"defaultMessage": "Mức ghi log"
+	},
+	"rate-limit.mode": {
+		"defaultMessage": "Chế độ áp dụng"
+	},
+	"rate-limit.mode.custom": {
+		"defaultMessage": "Tuỳ chỉnh riêng"
+	},
+	"rate-limit.mode.inherit": {
+		"defaultMessage": "Kế thừa toàn server"
+	},
+	"rate-limit.mode.off": {
+		"defaultMessage": "Miễn trừ / Tắt"
+	},
+	"rate-limit.no-domains": {
+		"defaultMessage": "Hãy thêm ít nhất một domain ở tab Chi tiết để cấu hình rate limit theo từng domain."
+	},
+	"rate-limit.preview": {
+		"defaultMessage": "Xem trước cấu hình Nginx sẽ sinh"
+	},
+	"rate-limit.rate": {
+		"defaultMessage": "Tốc độ request"
+	},
+	"rate-limit.rate-hint": {
+		"defaultMessage": "Đặt 0 để tắt giới hạn tốc độ request (khi chỉ muốn giới hạn số kết nối đồng thời)."
+	},
+	"rate-limit.status-code": {
+		"defaultMessage": "Mã HTTP khi vượt ngưỡng"
+	},
+	"rate-limit.tab": {
+		"defaultMessage": "Giới hạn truy cập"
+	},
+	"rate-limit.unit": {
+		"defaultMessage": "Đơn vị"
+	},
+	"rate-limit.unit.rpm": {
+		"defaultMessage": "request / phút (r/m)"
+	},
+	"rate-limit.unit.rps": {
+		"defaultMessage": "request / giây (r/s)"
+	},
+	"rate-limit.validation.delay-range": {
+		"defaultMessage": "Ngưỡng delay phải nằm trong khoảng từ 1 đến burst - 1."
+	},
+	"rate-limit.validation.need-limit": {
+		"defaultMessage": "Cần đặt Tốc độ request hoặc Số kết nối đồng thời lớn hơn 0."
+	},
+	"rate-limit.whitelist": {
+		"defaultMessage": "Danh sách IP / CIDR miễn trừ"
+	},
+	"rate-limit.whitelist-hint": {
+		"defaultMessage": "Mỗi dòng một địa chỉ IPv4, IPv6 hoặc CIDR (vd: 127.0.0.1, 10.0.0.0/8). Các IP này sẽ được miễn trừ rate limit."
+	},
+	"rate-limit.zone-size": {
+		"defaultMessage": "Bộ nhớ zone (MB)"
+	},
 	"redirection-host": {
 		"defaultMessage": "Máy chủ chuyển hướng"
 	},
@@ -844,6 +1009,15 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Chuyển hướng"
+	},
+	"settings.rate-limit": {
+		"defaultMessage": "Giới hạn truy cập"
+	},
+	"settings.rate-limit.description": {
+		"defaultMessage": "Cấu hình giới hạn tốc độ truy cập Nginx cho toàn server (áp dụng cho mọi domain trừ khi domain có cấu hình riêng)."
+	},
+	"settings.rate-limit.enabled": {
+		"defaultMessage": "Bật Rate Limit toàn server"
 	},
 	"setup.preamble": {
 		"defaultMessage": "Bắt đầu bằng cách tạo tài khoản quản trị viên."

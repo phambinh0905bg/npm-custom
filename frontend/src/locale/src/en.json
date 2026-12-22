@@ -113,6 +113,12 @@
 	"action.close": {
 		"defaultMessage": "Close"
 	},
+	"action.copied": {
+		"defaultMessage": "Copied"
+	},
+	"action.copy": {
+		"defaultMessage": "Copy"
+	},
 	"action.delete": {
 		"defaultMessage": "Delete"
 	},
@@ -137,11 +143,17 @@
 	"action.permissions": {
 		"defaultMessage": "Permissions"
 	},
+	"action.refresh": {
+		"defaultMessage": "Refresh"
+	},
 	"action.renew": {
 		"defaultMessage": "Renew"
 	},
 	"action.view-details": {
 		"defaultMessage": "View Details"
+	},
+	"action.view-nginx-config": {
+		"defaultMessage": "View Nginx Config"
 	},
 	"auditlogs": {
 		"defaultMessage": "Audit Logs"
@@ -632,11 +644,68 @@
 	"logs.truncated-warning": {
 		"defaultMessage": "Only the most recent portion of this file is shown."
 	},
+	"nginx-config.empty-section": {
+		"defaultMessage": "This configuration file does not exist or is currently empty."
+	},
+	"nginx-config.expand-includes": {
+		"defaultMessage": "Expand includes"
+	},
+	"nginx-config.expand-includes-hint": {
+		"defaultMessage": "Inline included files from /etc/nginx and /data/nginx"
+	},
 	"nginx-config.label": {
 		"defaultMessage": "Custom Nginx Configuration"
 	},
+	"nginx-config.no-domains": {
+		"defaultMessage": "No domains configured yet."
+	},
+	"nginx-config.open-full-page": {
+		"defaultMessage": "Open in Nginx Config page"
+	},
 	"nginx-config.placeholder": {
 		"defaultMessage": "# Enter your custom Nginx configuration here at your own risk!"
+	},
+	"nginx-config.select-domain": {
+		"defaultMessage": "Select a domain..."
+	},
+	"nginx-config.shared-domains": {
+		"defaultMessage": "Domains in this server block:"
+	},
+	"nginx-config.source.active": {
+		"defaultMessage": "Active on disk"
+	},
+	"nginx-config.source.error": {
+		"defaultMessage": "Failed config (.err)"
+	},
+	"nginx-config.source.missing": {
+		"defaultMessage": "Config file not found"
+	},
+	"nginx-config.source.preview": {
+		"defaultMessage": "Disabled host (preview)"
+	},
+	"nginx-config.tab.combined": {
+		"defaultMessage": "Full Config"
+	},
+	"nginx-config.tab.domain_log_map": {
+		"defaultMessage": "Domain Log Map"
+	},
+	"nginx-config.tab.nginx_main": {
+		"defaultMessage": "nginx.conf"
+	},
+	"nginx-config.tab.rate_limit_host": {
+		"defaultMessage": "Host Rate Limit"
+	},
+	"nginx-config.tab.rate_limit_http": {
+		"defaultMessage": "Rate Limit (http)"
+	},
+	"nginx-config.tab.server": {
+		"defaultMessage": "Server Block"
+	},
+	"nginx-config.title": {
+		"defaultMessage": "Nginx Configuration"
+	},
+	"nginx-configs": {
+		"defaultMessage": "Nginx Config"
 	},
 	"no-permission-error": {
 		"defaultMessage": "You do not have access to view this."
@@ -773,6 +842,102 @@
 	"public": {
 		"defaultMessage": "Public"
 	},
+	"rate-limit.burst": {
+		"defaultMessage": "Burst"
+	},
+	"rate-limit.burst-hint": {
+		"defaultMessage": "Extra requests allowed above the steady rate."
+	},
+	"rate-limit.copy-to-all": {
+		"defaultMessage": "Apply to all domains"
+	},
+	"rate-limit.delay": {
+		"defaultMessage": "Delay Threshold"
+	},
+	"rate-limit.delay-hint": {
+		"defaultMessage": "Burst requests served immediately before delaying (1 to burst - 1)."
+	},
+	"rate-limit.delay-mode": {
+		"defaultMessage": "Burst Handling"
+	},
+	"rate-limit.delay-mode.delay": {
+		"defaultMessage": "Delayed after threshold (delay)"
+	},
+	"rate-limit.delay-mode.nodelay": {
+		"defaultMessage": "Immediate (nodelay)"
+	},
+	"rate-limit.delay-mode.strict": {
+		"defaultMessage": "Queue strictly"
+	},
+	"rate-limit.domain-whitelist-hint": {
+		"defaultMessage": "Additional exempt IPs/CIDRs for this domain (combined with global whitelist)."
+	},
+	"rate-limit.host-description": {
+		"defaultMessage": "Each domain can inherit the global server rate limit, use custom limits, or bypass rate limiting completely."
+	},
+	"rate-limit.limit-conn": {
+		"defaultMessage": "Max Concurrent Connections / IP"
+	},
+	"rate-limit.limit-conn-hint": {
+		"defaultMessage": "0 disables concurrent connection limiting (limit_conn)."
+	},
+	"rate-limit.log-level": {
+		"defaultMessage": "Log Level"
+	},
+	"rate-limit.mode": {
+		"defaultMessage": "Policy"
+	},
+	"rate-limit.mode.custom": {
+		"defaultMessage": "Custom"
+	},
+	"rate-limit.mode.inherit": {
+		"defaultMessage": "Inherit Global"
+	},
+	"rate-limit.mode.off": {
+		"defaultMessage": "Bypass / Disabled"
+	},
+	"rate-limit.no-domains": {
+		"defaultMessage": "Add at least one domain name in the Details tab to configure per-domain rate limits."
+	},
+	"rate-limit.preview": {
+		"defaultMessage": "Generated Nginx Directives Preview"
+	},
+	"rate-limit.rate": {
+		"defaultMessage": "Request Rate"
+	},
+	"rate-limit.rate-hint": {
+		"defaultMessage": "0 disables request rate limiting (useful if only limiting concurrent connections)."
+	},
+	"rate-limit.status-code": {
+		"defaultMessage": "HTTP Status Code"
+	},
+	"rate-limit.tab": {
+		"defaultMessage": "Rate Limit"
+	},
+	"rate-limit.unit": {
+		"defaultMessage": "Unit"
+	},
+	"rate-limit.unit.rpm": {
+		"defaultMessage": "requests / minute (r/m)"
+	},
+	"rate-limit.unit.rps": {
+		"defaultMessage": "requests / second (r/s)"
+	},
+	"rate-limit.validation.delay-range": {
+		"defaultMessage": "Delay threshold must be between 1 and burst - 1."
+	},
+	"rate-limit.validation.need-limit": {
+		"defaultMessage": "Either Request Rate or Max Concurrent Connections must be greater than 0."
+	},
+	"rate-limit.whitelist": {
+		"defaultMessage": "Whitelisted IPs / CIDRs"
+	},
+	"rate-limit.whitelist-hint": {
+		"defaultMessage": "One IPv4, IPv6, or CIDR per line (e.g. 127.0.0.1, 10.0.0.0/8). Exempt clients bypass rate limiting."
+	},
+	"rate-limit.zone-size": {
+		"defaultMessage": "Zone Memory (MB)"
+	},
 	"redirection-host": {
 		"defaultMessage": "Redirection Host"
 	},
@@ -844,6 +1009,15 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Redirect"
+	},
+	"settings.rate-limit": {
+		"defaultMessage": "Rate Limit"
+	},
+	"settings.rate-limit.description": {
+		"defaultMessage": "Configure server-wide Nginx rate limiting applied to all domains unless overridden per domain."
+	},
+	"settings.rate-limit.enabled": {
+		"defaultMessage": "Enable Global Rate Limit"
 	},
 	"setup.preamble": {
 		"defaultMessage": "Get started by creating your admin account."

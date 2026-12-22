@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { T } from "src/locale";
 import DefaultSite from "./DefaultSite";
+import RateLimit from "./RateLimit";
+
+type SettingsTab = "default-site" | "rate-limit";
 
 export default function Layout() {
 	// Taken from https://preview.tabler.io/settings.html
 	// Refer to that when updating this content
+	const [activeTab, setActiveTab] = useState<SettingsTab>("default-site");
 
 	return (
 		<div className="card mt-4">
@@ -21,17 +26,30 @@ export default function Layout() {
 						<div className="card-body mt-0 pt-0">
 							<div className="list-group list-group-transparent">
 								<a
-									href="#"
-									className="list-group-item list-group-item-action d-flex align-items-center active"
-									onClick={(e) => e.preventDefault()}
+									href="#default-site"
+									className={`list-group-item list-group-item-action d-flex align-items-center ${activeTab === "default-site" ? "active" : ""}`}
+									onClick={(e) => {
+										e.preventDefault();
+										setActiveTab("default-site");
+									}}
 								>
 									<T id="settings.default-site" />
+								</a>
+								<a
+									href="#rate-limit"
+									className={`list-group-item list-group-item-action d-flex align-items-center ${activeTab === "rate-limit" ? "active" : ""}`}
+									onClick={(e) => {
+										e.preventDefault();
+										setActiveTab("rate-limit");
+									}}
+								>
+									<T id="settings.rate-limit" />
 								</a>
 							</div>
 						</div>
 					</div>
 					<div className="col-12 col-md-9 d-flex flex-column">
-						<DefaultSite />
+						{activeTab === "default-site" ? <DefaultSite /> : <RateLimit />}
 					</div>
 				</div>
 			</div>

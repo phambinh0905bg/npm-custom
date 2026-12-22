@@ -13,6 +13,7 @@ import {
 	Loading,
 	LocationsFields,
 	NginxConfigField,
+	RateLimitFields,
 	SSLCertificateField,
 	SSLOptionsFields,
 } from "src/components";
@@ -163,6 +164,18 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 													role="tab"
 												>
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item" role="presentation">
+												<a
+													href="#tab-rate-limit"
+													className="nav-link"
+													data-bs-toggle="tab"
+													aria-selected="false"
+													tabIndex={-1}
+													role="tab"
+												>
+													<T id="rate-limit.tab" />
 												</a>
 											</li>
 											{isAdmin && (
@@ -372,6 +385,9 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 													allowNew
 												/>
 												<SSLOptionsFields color="bg-lime" forProxyHost={true} />
+											</div>
+											<div className="tab-pane" id="tab-rate-limit" role="tabpanel">
+												<RateLimitFields />
 											</div>
 											{isAdmin && (
 												<div className="tab-pane" id="tab-advanced" role="tabpanel">

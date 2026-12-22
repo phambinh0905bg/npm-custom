@@ -11,6 +11,7 @@ import {
 	showDeleteConfirmModal,
 	showHelpModal,
 	showHostLogsModal,
+	showHostNginxConfigModal,
 	showProxyHostModal,
 } from "src/modals";
 import { CERTIFICATES, MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
@@ -130,6 +131,7 @@ export default function TableWrapper() {
 					isFetching={isFetching}
 					onEdit={(id: number) => showProxyHostModal(id)}
 					onLogs={(id: number) => showHostLogsModal(id)}
+					onNginxConfig={(id: number) => showHostNginxConfigModal("proxy", id)}
 					onDelete={(id: number) => {
 						const host = data?.find((h) => h.id === id);
 						showDeleteConfirmModal({

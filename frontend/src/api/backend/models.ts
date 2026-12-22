@@ -247,3 +247,67 @@ export interface DNSProvider {
 	name: string;
 	credentials: string;
 }
+
+export type RateLimitMode = "inherit" | "custom" | "off";
+export type RateLimitUnit = "r/s" | "r/m";
+export type RateLimitDelayMode = "nodelay" | "delay" | "strict";
+export type RateLimitStatusCode = 429 | 503 | 403 | 444;
+export type RateLimitLogLevel = "info" | "notice" | "warn" | "error";
+
+export interface RateLimitRule {
+	rate: number;
+	rateUnit: RateLimitUnit;
+	burst: number;
+	delayMode: RateLimitDelayMode;
+	delay: number;
+	limitConn: number;
+	statusCode: RateLimitStatusCode;
+	logLevel: RateLimitLogLevel;
+	zoneSizeMb: number;
+	whitelist: string[];
+}
+
+export interface DomainRateLimitRule extends Partial<RateLimitRule> {
+	domain: string;
+	mode: RateLimitMode;
+}
+
+export type NginxConfigHostType = "proxy" | "redirection" | "dead";
+
+export interface NginxConfigDomainItem {
+	domain: string;
+	hostType: NginxConfigHostType;
+	hostId: number;
+	enabled: boolean;
+	online: boolean;
+	hasErrorConfig: boolean;
+	rateLimitMode: RateLimitMode;
+}
+
+export interface NginxConfigDomainsResponse {
+	domains: NginxConfigDomainItem[];
+}
+
+export interface NginxConfigSection {
+	id: string;
+	title: string;
+	path: string;
+	exists: boolean;
+	content: string;
+}
+
+export interface NginxConfigResponse {
+	domain: string;
+	hostType: NginxConfigHostType;
+	hostId: number;
+	domainNames: string[];
+	enabled: boolean;
+	online: boolean;
+	nginxErr: string | null;
+	configPath: string;
+	source: "active" | "error" | "preview" | "missing";
+	includesExpanded: boolean;
+	combinedConfig: string;
+	sections: NginxConfigSection[];
+}
+
