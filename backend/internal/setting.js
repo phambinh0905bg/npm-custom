@@ -1,7 +1,17 @@
 import fs from "node:fs";
 import errs from "../lib/error.js";
+import { DEFAULT_GLOBAL_RATE_LIMIT, validateAndNormalizeGlobalSetting } from "../lib/rate-limit.js";
 import settingModel from "../models/setting.js";
 import internalNginx from "./nginx.js";
+import rateLimitSync from "./rate-limit-sync.js";
+
+const DEFAULT_RATE_LIMIT_ROW = {
+	id: "rate-limit",
+	name: "Rate Limit",
+	description: "Global server-wide Nginx rate limiting",
+	value: "disabled",
+	meta: DEFAULT_GLOBAL_RATE_LIMIT,
+};
 
 const internalSetting = {
 	/**
@@ -11,6 +21,9 @@ const internalSetting = {
 	 * @return {Promise}
 	 */
 	update: (access, data) => {
+		let previousRow = null;
+		let patchData = data;
+
 		return access
 			.can("settings:update", data.id)
 			.then((/*access_data*/) => {
@@ -24,7 +37,21 @@ const internalSetting = {
 					);
 				}
 
-				return settingModel.query().where({ id: data.id }).patch(data);
+				previousRow = row;
+
+				if (row.id === "rate-limit") {
+					const normalized = validateAndNormalizeGlobalSetting(
+						typeof data.value !== "undefined" ? data.value : row.value,
+						typeof data.meta !== "undefined" ? data.meta : row.meta,
+					);
+					patchData = {
+						id: row.id,
+						value: normalized.value,
+						meta: normalized.meta,
+					};
+				}
+
+				return settingModel.query().where({ id: data.id }).patch(patchData);
 			})
 			.then(() => {
 				return internalSetting.get(access, {
@@ -68,6 +95,25 @@ const internalSetting = {
 								});
 						});
 				}
+
+				if (row.id === "rate-limit") {
+					return rateLimitSync
+						.syncAndReload()
+						.then(() => row)
+						.catch(async (err) => {
+							// Revert database row if nginx rejected the generated config
+							if (previousRow) {
+								await settingModel.query().where({ id: row.id }).patch({
+									value: previousRow.value,
+									meta: previousRow.meta,
+								});
+							}
+							throw new errs.ValidationError(
+								`Could not apply rate limit configuration to Nginx: ${err.message}`,
+							);
+						});
+				}
+
 				return row;
 			});
 	},
@@ -84,9 +130,13 @@ const internalSetting = {
 			.then(() => {
 				return settingModel.query().where("id", data.id).first();
 			})
-			.then((row) => {
+			.then(async (row) => {
 				if (row) {
 					return row;
+				}
+				if (data.id === "rate-limit") {
+					await settingModel.query().insert(DEFAULT_RATE_LIMIT_ROW);
+					return settingModel.query().where("id", data.id).first();
 				}
 				throw new errs.ItemNotFoundError(data.id);
 			});

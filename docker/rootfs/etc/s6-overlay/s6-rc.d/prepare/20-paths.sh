@@ -22,6 +22,7 @@ mkdir -p \
 	/data/logs/domains \
 	/data/access \
 	/data/nginx/domains \
+	/data/nginx/rate_limit \
 	/data/nginx/default_host \
 	/data/nginx/default_www \
 	/data/nginx/proxy_host \

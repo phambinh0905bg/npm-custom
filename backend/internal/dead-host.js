@@ -61,6 +61,7 @@ const internalDeadHost = {
 		}
 
 		internalHost.assertAdvancedConfigAllowed(access, thisData);
+		internalHost.normalizeHostRateLimitMeta(thisData);
 
 		const row = await deadHostModel.query().insertAndFetch(thisData).then(utils.omitRow(omissions()));
 
@@ -175,6 +176,10 @@ const internalDeadHost = {
 		);
 
 		thisData = internalHost.cleanSslHstsData(thisData, row);
+		thisData = internalHost.normalizeHostRateLimitMeta(thisData, row);
+		if (typeof thisData.meta !== "undefined") {
+			data.meta = thisData.meta;
+		}
 
 		// do the row update
 		await deadHostModel.query().where({ id: data.id }).patch(data);

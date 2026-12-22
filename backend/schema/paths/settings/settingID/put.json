@@ -14,7 +14,7 @@
 			"schema": {
 				"type": "string",
 				"minLength": 1,
-				"enum": ["default-site"]
+				"enum": ["default-site", "rate-limit"]
 			},
 			"required": true,
 			"description": "Setting ID",
@@ -34,7 +34,7 @@
 						"value": {
 							"type": "string",
 							"minLength": 1,
-							"enum": ["congratulations", "404", "444", "redirect", "html"],
+							"enum": ["congratulations", "404", "444", "redirect", "html", "enabled", "disabled"],
 							"example": "html"
 						},
 						"meta": {
@@ -46,6 +46,56 @@
 								},
 								"html": {
 									"type": "string"
+								},
+								"rate": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 100000
+								},
+								"rate_unit": {
+									"type": "string",
+									"enum": ["r/s", "r/m"]
+								},
+								"burst": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 100000
+								},
+								"delay_mode": {
+									"type": "string",
+									"enum": ["nodelay", "delay", "strict"]
+								},
+								"delay": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 100000
+								},
+								"limit_conn": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 100000
+								},
+								"status_code": {
+									"type": "integer",
+									"enum": [429, 503, 403, 444]
+								},
+								"log_level": {
+									"type": "string",
+									"enum": ["info", "notice", "warn", "error"]
+								},
+								"zone_size_mb": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 100
+								},
+								"whitelist": {
+									"type": "array",
+									"maxItems": 200,
+									"items": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
+									}
 								}
 							},
 							"example": {

@@ -1,11 +1,43 @@
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
+import { validateAndNormalizeHostRateLimit } from "../lib/rate-limit.js";
 import deadHostModel from "../models/dead_host.js";
 import proxyHostModel from "../models/proxy_host.js";
 import redirectionHostModel from "../models/redirection_host.js";
 
 const internalHost = {
+	/**
+	 * Merges incoming host `meta` with existing `row.meta` (so partial API updates
+	 * do not accidentally wipe rate_limit or nginx_online) and validates/normalizes
+	 * `meta.rate_limit` against the host's domain_names.
+	 *
+	 * @param   {Object} data
+	 * @param   {Object} [row]
+	 * @returns {Object} data with normalized meta (when applicable)
+	 */
+	normalizeHostRateLimitMeta: (data, row) => {
+		const effectiveDomains = Array.isArray(data.domain_names) ? data.domain_names : row?.domain_names || [];
+		const hasIncomingMeta = typeof data.meta !== "undefined" && data.meta !== null;
+		const existingMeta = row?.meta && typeof row.meta === "object" ? row.meta : {};
+
+		if (!hasIncomingMeta && !existingMeta.rate_limit) {
+			return data;
+		}
+
+		const mergedMeta = _.assign({}, existingMeta, hasIncomingMeta ? data.meta : {});
+		if (typeof mergedMeta.rate_limit !== "undefined") {
+			const normalized = validateAndNormalizeHostRateLimit(mergedMeta.rate_limit, effectiveDomains);
+			if (normalized.domains.length > 0) {
+				mergedMeta.rate_limit = normalized;
+			} else {
+				delete mergedMeta.rate_limit;
+			}
+		}
+
+		data.meta = mergedMeta;
+		return data;
+	},
 	/**
 	 * Only admins may set or change advanced_config (raw nginx config). Throws for anyone else.
 	 * On create (no `row`), any non-empty advanced_config is refused, including on locations.

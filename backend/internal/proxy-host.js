@@ -66,6 +66,7 @@ const internalProxyHost = {
 				}
 
 				internalHost.assertAdvancedConfigAllowed(access, thisData);
+				internalHost.normalizeHostRateLimitMeta(thisData);
 
 				return proxyHostModel.query().insertAndFetch(thisData).then(utils.omitRow(omissions()));
 			})
@@ -201,6 +202,7 @@ const internalProxyHost = {
 				);
 
 				thisData = internalHost.cleanSslHstsData(thisData, row);
+				thisData = internalHost.normalizeHostRateLimitMeta(thisData, row);
 
 				return proxyHostModel
 					.query()

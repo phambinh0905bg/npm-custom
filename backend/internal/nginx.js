@@ -6,10 +6,12 @@ import _ from "lodash";
 import { LOG_MAP_HOST_TYPES, removeLogMap, writeLogMap } from "../lib/domain-log-map.js";
 import errs from "../lib/error.js";
 import { assertAccessListRenderable, assertHostRenderable, isTokenSafe, unsafeValueError } from "../lib/nginx-values.js";
+import { RATE_LIMIT_DIR, RATE_LIMIT_HOST_TYPES, restoreRateLimitSnapshot } from "../lib/rate-limit.js";
 import utils from "../lib/utils.js";
 import { debug, nginx as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import certificateModel from "../models/certificate.js";
+import rateLimitSync from "./rate-limit-sync.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -35,6 +37,9 @@ const internalNginx = {
 	 */
 	configure: (model, host_type, host) => {
 		let combined_meta = {};
+		let rateLimitSnapshot = null;
+		const nice_host_type = internalNginx.getFileFriendlyHostType(host_type);
+		const isRateLimitHost = RATE_LIMIT_HOST_TYPES[nice_host_type] !== undefined;
 
 		return internalNginx
 			.test()
@@ -43,9 +48,9 @@ const internalNginx = {
 				// We're deleting this config regardless.
 				// Don't throw errors, as the file may not exist at all
 				// Delete the .err file too
-				return internalNginx.deleteConfig(host_type, host, true);
+				return internalNginx.deleteConfig(host_type, host, true, false);
 			})
-			.then(() => {
+			.then(async () => {
 				// The http-level map that names the per-domain log files has to exist
 				// before the server block that references it is tested, or nginx -t
 				// fails on an unknown variable name.
@@ -53,6 +58,17 @@ const internalNginx = {
 					internalNginx.generateDomainLogMap(host_type, host);
 				} catch (err) {
 					logger.error(`Could not write the domain log map for ${host_type} #${host.id}: ${err.message}`);
+				}
+				if (isRateLimitHost) {
+					try {
+						const res = await rateLimitSync.writeConfigs(RATE_LIMIT_DIR, {
+							hostType: nice_host_type,
+							id: host.id,
+						});
+						rateLimitSnapshot = res.snapshot;
+					} catch (err) {
+						logger.error(`Could not write rate limit configs for ${host_type} #${host.id}: ${err.message}`);
+					}
 				}
 				return internalNginx.generateConfig(host_type, host).then(
 					() => true,
@@ -108,6 +124,14 @@ const internalNginx = {
 
 						debug(logger, "Nginx test failed:", valid_lines.join("\n"));
 
+						if (rateLimitSnapshot) {
+							try {
+								restoreRateLimitSnapshot(RATE_LIMIT_DIR, rateLimitSnapshot);
+							} catch (restoreErr) {
+								logger.error(`Could not restore rate limit snapshot: ${restoreErr.message}`);
+							}
+						}
+
 						// config is bad, update meta and delete config
 						combined_meta = _.assign({}, host.meta, {
 							nginx_online: false,
@@ -126,7 +150,8 @@ const internalNginx = {
 							})
 							.then(() => {
 								// The rename removed the live config already, don't touch the .err file
-								return internalNginx.deleteConfig(host_type, host, false);
+								// and keep the restored rate-limit snapshot intact.
+								return internalNginx.deleteConfig(host_type, host, false, false);
 							});
 					});
 			})
@@ -533,24 +558,27 @@ const internalNginx = {
 	 * @param   {Boolean} [delete_err_file]
 	 * @returns {Promise}
 	 */
-	deleteConfig: (host_type, host, delete_err_file) => {
-		const config_file = internalNginx.getConfigName(
-			internalNginx.getFileFriendlyHostType(host_type),
-			typeof host === "undefined" ? 0 : host.id,
-		);
+	deleteConfig: async (host_type, host, delete_err_file, sync_rate_limit = true) => {
+		const nice_host_type = internalNginx.getFileFriendlyHostType(host_type);
+		const config_file = internalNginx.getConfigName(nice_host_type, typeof host === "undefined" ? 0 : host.id);
 		const config_file_err = `${config_file}.err`;
 
-		return new Promise((resolve /*, reject*/) => {
-			internalNginx.deleteFile(config_file);
-			if (delete_err_file) {
-				internalNginx.deleteFile(config_file_err);
+		internalNginx.deleteFile(config_file);
+		if (delete_err_file) {
+			internalNginx.deleteFile(config_file_err);
+		}
+		// The domain log map is scoped to this host, so it goes with the config.
+		// It is regenerated on the next save, so removing it here keeps a disabled
+		// or deleted host from leaving an orphaned map behind in the http block.
+		internalNginx.deleteDomainLogMap(host_type, host);
+
+		if (sync_rate_limit && RATE_LIMIT_HOST_TYPES[nice_host_type] !== undefined) {
+			try {
+				await rateLimitSync.writeConfigs();
+			} catch (err) {
+				logger.error(`Could not sync rate limit configs after deleting ${host_type}: ${err.message}`);
 			}
-			// The domain log map is scoped to this host, so it goes with the config.
-			// It is regenerated on the next save, so removing it here keeps a disabled
-			// or deleted host from leaving an orphaned map behind in the http block.
-			internalNginx.deleteDomainLogMap(host_type, host);
-			resolve();
-		});
+		}
 	},
 
 	/**

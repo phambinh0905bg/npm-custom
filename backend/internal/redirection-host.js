@@ -66,6 +66,7 @@ const internalRedirectionHost = {
 				}
 
 				internalHost.assertAdvancedConfigAllowed(access, thisData);
+				internalHost.normalizeHostRateLimitMeta(thisData);
 
 				return redirectionHostModel.query().insertAndFetch(thisData).then(utils.omitRow(omissions()));
 			})
@@ -201,6 +202,7 @@ const internalRedirectionHost = {
 				);
 
 				thisData = internalHost.cleanSslHstsData(thisData, row);
+				thisData = internalHost.normalizeHostRateLimitMeta(thisData, row);
 
 				return redirectionHostModel
 					.query()

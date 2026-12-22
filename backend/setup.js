@@ -1,4 +1,5 @@
 import { installPlugins } from "./lib/certbot.js";
+import { DEFAULT_GLOBAL_RATE_LIMIT } from "./lib/rate-limit.js";
 import utils from "./lib/utils.js";
 import { setup as logger } from "./logger.js";
 import authModel from "./models/auth.js";
@@ -85,6 +86,18 @@ const setupDefaultSettings = async () => {
 			meta: {},
 		});
 		logger.info("Default settings added");
+	}
+
+	const rateLimitRow = await settingModel.query().select("id").where({ id: "rate-limit" }).first();
+	if (!rateLimitRow?.id) {
+		await settingModel.query().insert({
+			id: "rate-limit",
+			name: "Rate Limit",
+			description: "Global server-wide Nginx rate limiting",
+			value: "disabled",
+			meta: DEFAULT_GLOBAL_RATE_LIMIT,
+		});
+		logger.info("Default rate-limit setting added");
 	}
 };
 

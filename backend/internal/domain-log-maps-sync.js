@@ -4,6 +4,7 @@ import { global as logger } from "../logger.js";
 import deadHostModel from "../models/dead_host.js";
 import proxyHostModel from "../models/proxy_host.js";
 import redirectionHostModel from "../models/redirection_host.js";
+import rateLimitSync from "./rate-limit-sync.js";
 
 // Matches the directory docker/rootfs/etc/nginx/nginx.conf includes from the http
 // block, and the access_log path in the host templates.
@@ -107,6 +108,17 @@ const domainLogMapsSync = {
 			}
 		} catch (err) {
 			logger.error(`Could not clean up stale domain log maps: ${err.message}`);
+			result.failed++;
+		}
+
+		// Sync global & per-domain rate limit configs before testing/reloading nginx.
+		try {
+			const rlResult = await rateLimitSync.writeConfigs();
+			if (rlResult.changed) {
+				result.reload = true;
+			}
+		} catch (err) {
+			logger.error(`Could not sync rate limit configs at startup: ${err.message}`);
 			result.failed++;
 		}
 
