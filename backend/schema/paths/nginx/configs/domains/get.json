@@ -1,0 +1,49 @@
+{
+	"operationId": "getNginxConfigDomains",
+	"summary": "List domains with Nginx configurations",
+	"tags": ["nginx-configs"],
+	"security": [
+		{
+			"bearerAuth": ["admin"]
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"required": ["domains"],
+						"properties": {
+							"domains": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": [
+										"domain",
+										"host_type",
+										"host_id",
+										"enabled",
+										"online",
+										"has_error_config",
+										"rate_limit_mode"
+									],
+									"properties": {
+										"domain": { "type": "string" },
+										"host_type": { "type": "string", "enum": ["proxy", "redirection", "dead"] },
+										"host_id": { "type": "integer", "minimum": 1 },
+										"enabled": { "type": "boolean" },
+										"online": { "type": "boolean" },
+										"has_error_config": { "type": "boolean" },
+										"rate_limit_mode": { "type": "string", "enum": ["inherit", "custom", "off"] }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

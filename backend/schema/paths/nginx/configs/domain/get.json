@@ -1,0 +1,42 @@
+{
+	"operationId": "getNginxConfigByDomain",
+	"summary": "Get full Nginx configuration for a domain",
+	"tags": ["nginx-configs"],
+	"security": [
+		{
+			"bearerAuth": ["admin"]
+		}
+	],
+	"parameters": [
+		{
+			"in": "query",
+			"name": "domain",
+			"required": true,
+			"schema": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 253
+			}
+		},
+		{
+			"in": "query",
+			"name": "expand_includes",
+			"required": false,
+			"schema": {
+				"type": "boolean"
+			}
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../../components/nginx-config-object.json"
+					}
+				}
+			}
+		}
+	}
+}

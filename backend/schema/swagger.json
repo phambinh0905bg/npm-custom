@@ -53,6 +53,10 @@
 			"description": "Endpoints related to Streams"
 		},
 		{
+			"name": "nginx-configs",
+			"description": "Endpoints for inspecting generated Nginx configurations per domain or host"
+		},
+		{
 			"name": "reports",
 			"description": "Endpoints for viewing reports"
 		},
@@ -284,6 +288,21 @@
 		"/nginx/streams/{streamID}/disable": {
 			"post": {
 				"$ref": "./paths/nginx/streams/streamID/disable/post.json"
+			}
+		},
+		"/nginx/configs/domains": {
+			"get": {
+				"$ref": "./paths/nginx/configs/domains/get.json"
+			}
+		},
+		"/nginx/configs/domain": {
+			"get": {
+				"$ref": "./paths/nginx/configs/domain/get.json"
+			}
+		},
+		"/nginx/configs/host/{hostType}/{hostID}": {
+			"get": {
+				"$ref": "./paths/nginx/configs/host/hostType/hostID/get.json"
 			}
 		},
 		"/reports/hosts": {

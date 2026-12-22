@@ -1,0 +1,74 @@
+{
+	"type": "object",
+	"description": "Full Nginx configuration response for a domain or host",
+	"required": [
+		"domain",
+		"host_type",
+		"host_id",
+		"domain_names",
+		"enabled",
+		"online",
+		"nginx_err",
+		"config_path",
+		"source",
+		"includes_expanded",
+		"combined_config",
+		"sections"
+	],
+	"properties": {
+		"domain": {
+			"type": "string",
+			"example": "app.example.com"
+		},
+		"host_type": {
+			"type": "string",
+			"enum": ["proxy", "redirection", "dead"]
+		},
+		"host_id": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"domain_names": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
+		"enabled": {
+			"type": "boolean"
+		},
+		"online": {
+			"type": "boolean"
+		},
+		"nginx_err": {
+			"type": ["string", "null"]
+		},
+		"config_path": {
+			"type": "string"
+		},
+		"source": {
+			"type": "string",
+			"enum": ["active", "error", "preview", "missing"]
+		},
+		"includes_expanded": {
+			"type": "boolean"
+		},
+		"combined_config": {
+			"type": "string"
+		},
+		"sections": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["id", "title", "path", "exists", "content"],
+				"properties": {
+					"id": { "type": "string" },
+					"title": { "type": "string" },
+					"path": { "type": "string" },
+					"exists": { "type": "boolean" },
+					"content": { "type": "string" }
+				}
+			}
+		}
+	}
+}

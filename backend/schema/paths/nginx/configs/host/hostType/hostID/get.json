@@ -1,0 +1,50 @@
+{
+	"operationId": "getNginxConfigByHost",
+	"summary": "Get full Nginx configuration for a host",
+	"tags": ["nginx-configs"],
+	"security": [
+		{
+			"bearerAuth": ["admin"]
+		}
+	],
+	"parameters": [
+		{
+			"in": "path",
+			"name": "hostType",
+			"required": true,
+			"schema": {
+				"type": "string",
+				"enum": ["proxy", "redirection", "dead"]
+			}
+		},
+		{
+			"in": "path",
+			"name": "hostID",
+			"required": true,
+			"schema": {
+				"type": "integer",
+				"minimum": 1
+			}
+		},
+		{
+			"in": "query",
+			"name": "expand_includes",
+			"required": false,
+			"schema": {
+				"type": "boolean"
+			}
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../../../../components/nginx-config-object.json"
+					}
+				}
+			}
+		}
+	}
+}
