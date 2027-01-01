@@ -43,9 +43,9 @@
 		"temp-write": "^6.0.1"
 	},
 	"devDependencies": {
-		"@apidevtools/swagger-parser": "^13.1.0",
-		"@biomejs/biome": "^2.6.6",
-		"nodemon": "^3.1.14"
+		"@apidevtools/swagger-parser": "^13.1.1",
+		"@biomejs/biome": "^2.6.12",
+		"nodemon": "^3.1.15"
 	},
 	"signale": {
 		"displayDate": true,
